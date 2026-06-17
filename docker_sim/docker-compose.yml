@@ -1,0 +1,125 @@
+# O-RDC Docker Simulation
+# 15 zone services + 1 coordinator + 1 generator + 1 results volume = 18 containers
+#
+# Usage:
+#   docker compose up --build
+#   # Results appear in ./results/comparison.json
+#   docker compose down
+
+x-zone-base: &zone-base
+  build:
+    context: .
+    dockerfile: zone/Dockerfile
+  volumes:
+    - ./data:/data:ro
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+
+services:
+  # ── Coordinator ───────────────────────────────────────────────────────────
+  coordinator:
+    build:
+      context: .
+      dockerfile: coordinator/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data:ro
+    environment:
+      - ALGORITHM=ordc
+    depends_on:
+      zone-0:  { condition: service_healthy }
+      zone-1:  { condition: service_healthy }
+      zone-2:  { condition: service_healthy }
+      zone-3:  { condition: service_healthy }
+      zone-4:  { condition: service_healthy }
+      zone-5:  { condition: service_healthy }
+      zone-6:  { condition: service_healthy }
+      zone-7:  { condition: service_healthy }
+      zone-8:  { condition: service_healthy }
+      zone-9:  { condition: service_healthy }
+      zone-10: { condition: service_healthy }
+      zone-11: { condition: service_healthy }
+      zone-12: { condition: service_healthy }
+      zone-13: { condition: service_healthy }
+      zone-14: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Generator ─────────────────────────────────────────────────────────────
+  generator:
+    build:
+      context: .
+      dockerfile: generator/Dockerfile
+    volumes:
+      - ./results:/results
+    depends_on:
+      coordinator: { condition: service_healthy }
+
+  # ── Zone Services (15 zones) ──────────────────────────────────────────────
+  zone-0:
+    <<: *zone-base
+    environment: [ ZONE_ID=0 ]
+
+  zone-1:
+    <<: *zone-base
+    environment: [ ZONE_ID=1 ]
+
+  zone-2:
+    <<: *zone-base
+    environment: [ ZONE_ID=2 ]
+
+  zone-3:
+    <<: *zone-base
+    environment: [ ZONE_ID=3 ]
+
+  zone-4:
+    <<: *zone-base
+    environment: [ ZONE_ID=4 ]
+
+  zone-5:
+    <<: *zone-base
+    environment: [ ZONE_ID=5 ]
+
+  zone-6:
+    <<: *zone-base
+    environment: [ ZONE_ID=6 ]
+
+  zone-7:
+    <<: *zone-base
+    environment: [ ZONE_ID=7 ]
+
+  zone-8:
+    <<: *zone-base
+    environment: [ ZONE_ID=8 ]
+
+  zone-9:
+    <<: *zone-base
+    environment: [ ZONE_ID=9 ]
+
+  zone-10:
+    <<: *zone-base
+    environment: [ ZONE_ID=10 ]
+
+  zone-11:
+    <<: *zone-base
+    environment: [ ZONE_ID=11 ]
+
+  zone-12:
+    <<: *zone-base
+    environment: [ ZONE_ID=12 ]
+
+  zone-13:
+    <<: *zone-base
+    environment: [ ZONE_ID=13 ]
+
+  zone-14:
+    <<: *zone-base
+    environment: [ ZONE_ID=14 ]
