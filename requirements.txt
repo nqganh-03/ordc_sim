@@ -7,3 +7,4 @@ folium>=0.15
 matplotlib>=3.8
 requests>=2.31
 pytest>=7.4
+seaborn>=0.13

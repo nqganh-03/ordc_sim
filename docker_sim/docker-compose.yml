@@ -31,6 +31,7 @@ services:
       - ./data:/data:ro
     environment:
       - ALGORITHM=ordc
+      - PYTHONUNBUFFERED=1
     depends_on:
       zone-0:  { condition: service_healthy }
       zone-1:  { condition: service_healthy }
@@ -58,6 +59,8 @@ services:
     build:
       context: .
       dockerfile: generator/Dockerfile
+    environment:
+      - PYTHONUNBUFFERED=1
     volumes:
       - ./results:/results
     depends_on:
