@@ -58,8 +58,7 @@ pytest tests/ -v
 ```bash
 cd docker_sim
 docker compose up --build
-# Runs O-RDC then FC (200 slots each), prints comparison table
-# Results saved to docker_sim/results/comparison.json
+docker compose exec generator python main.py --alpha 4.0 --T 400
 ```
 
 ## Parameters
